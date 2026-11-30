@@ -134,8 +134,7 @@
 			) x
         WHERE a.proc_cd = 'PRC001'
           AND a.proc_status = '12'
-          AND a.work_end_time >= #{dailyDate}
-          AND a.work_end_time <![CDATA[<]]>   DATEADD(DAY, 1, CAST(#{dailyDate} AS DATE))
+          AND a.proc_order_date = #{dailyDate}
     </select>
 
     <select id="getUseList">
@@ -156,8 +155,7 @@
                     ON i.item_cd = c.item_cd
             WHERE a.proc_cd = 'PRC001'
             AND a.proc_status = '12'
-              AND a.work_end_time >= #{dailyDate}
-              AND a.work_end_time <![CDATA[<]]>   DATEADD(DAY, 1, CAST(#{dailyDate} AS DATE))
+              AND a.proc_order_date = #{dailyDate}
             GROUP BY i.item_cd,i.item_name
         )
         SELECT   #{dailyDate} AS daily_date
@@ -256,9 +254,10 @@
     <select id="getProcList">
         select    case when a.proc_cd in ('PRC001', 'PRC002', 'PRC003') then b.make_no
                        else b.lot_no end as lot_no
-                 ,cl.client_name
+                 ,cl.client_name as customerName
                  ,i.item_name
-                 ,isnull(a.prod_qty, 0) as prod_qty
+                 ,case when a.proc_cd in ('PRC001','PRC002','PRC003')  then a.order_qty
+                       else isnull(a.prod_qty, 0) end as prod_qty
                  ,CASE WHEN r.work_start_time IS NULL OR r.work_end_time IS NULL THEN ''
                        ELSE CONCAT(
                           RIGHT('00' + CAST(DATEDIFF(MINUTE, r.work_start_time, r.work_end_time) / 60 AS varchar(10)), 2),
@@ -277,13 +276,22 @@
                join tb_item_mst i
                 on i.item_cd = a.item_cd
                left join tb_client_mst cl
-                on cl.client_id = c.client_id
+                on cl.customer_cd = c.customer_cd
         where    a.proc_cd = #{procCd}
           and    a.proc_status = #{procStatus}
-          AND a.work_end_time >= #{dailyDate}
-          AND a.work_end_time <![CDATA[<]]>   DATEADD(DAY, 1, CAST(#{dailyDate} AS DATE))
+        <if test="areaCd != null and areaCd != ''">
+          and    c.area_cd  = #{areaCd}
+        </if>
+        <choose>
+            <when test="procCd in {'PRC001', 'PRC002', 'PRC003'}">
+                AND a.proc_order_date = #{dailyDate}
+            </when>
+            <otherwise>
+                AND a.work_end_time >= #{dailyDate}
+                AND a.work_end_time <![CDATA[<]]> DATEADD(DAY, 1, CAST(#{dailyDate} AS DATE))
+            </otherwise>
+        </choose>
     </select>
-
 
     <!--    생산일보 완제품 리스트 목록 -->
     <select id="getM0DailyReportList">
