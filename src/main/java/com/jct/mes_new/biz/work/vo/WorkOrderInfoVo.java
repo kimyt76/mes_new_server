@@ -90,4 +90,11 @@ public class WorkOrderInfoVo {
     private LocalDate strDate;
     @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate endDate;
+
+    private String prevProcCd;
+    private String prevProcStatus;
+    private String prevProcName;
+    private String prevCompleteStatus;
+    private String prevCompleteYn;
+
 }
