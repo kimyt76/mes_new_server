@@ -133,6 +133,7 @@ public class PurchaseServiceImpl implements PurchaseService {
             }
         }
 
+        String type = "N";
         // 4. 원장 저장
         TranRequestVo tranRequestVo = makeTranRequestVo(vo, purId, userId);
         Long tranId = tranService.saveTranInfo(tranRequestVo);
@@ -141,13 +142,13 @@ public class PurchaseServiceImpl implements PurchaseService {
             throw new BusinessException(ErrorCode.FAIL_CREATED);
         }
         //5 .Qc품질검사 등록
-        List<QcTestVo> qcTestList = makeQcTest(vo,  userId);
+        List<QcTestVo> qcTestList = makeQcTest(vo,  userId, type);
 
         if ( qcTestService.insertQcTest(qcTestList, tranId, userId) <= 0 ) {
             throw new BusinessException(ErrorCode.FAIL_CREATED);
         }
         //6. 시험내역 등록
-        List<ItemTestVo> itemTestNoList = makeItemTestNo(vo,  userId);
+        List<ItemTestVo> itemTestNoList = makeItemTestNo(vo,  userId, type);
 
         if ( itemTestService.insertItemTestNo(itemTestNoList, tranId, userId) <= 0 ) {
             throw new BusinessException(ErrorCode.FAIL_CREATED);
@@ -318,10 +319,12 @@ public class PurchaseServiceImpl implements PurchaseService {
             // =====================================================
             TranRequestVo tranRequestVo = makeTranRequestVo(vo, purId, userId);
             tranService.updateTranInfo(tranRequestVo);
+
+            String type ="U";
             // =====================================================
             // 5. QC 품질검사 수정 및 등록
             // =====================================================
-            List<QcTestVo> qcTestList = makeQcTest(vo, userId);
+            List<QcTestVo> qcTestList = makeQcTest(vo, userId, type);
 
             if (qcTestService.updateQcTest(qcTestList, userId) <= 0) {
                 throw new BusinessException(ErrorCode.FAIL_UPDATED);
@@ -329,7 +332,7 @@ public class PurchaseServiceImpl implements PurchaseService {
             // =====================================================
             // 6. 시험내역 수정 및 등록
             // =====================================================
-            List<ItemTestVo> itemTestNoList = makeItemTestNo(vo, userId);
+            List<ItemTestVo> itemTestNoList = makeItemTestNo(vo, userId, type);
 
             if (itemTestService.updateItemTestNo(
                     itemTestNoList, userId) <= 0) {
@@ -466,11 +469,10 @@ public class PurchaseServiceImpl implements PurchaseService {
      * @param userId
      * @return
      */
-    private List<ItemTestVo> makeItemTestNo(PurchaseRequestVo vo,  String userId) {
+    private List<ItemTestVo> makeItemTestNo(PurchaseRequestVo vo,  String userId, String type) {
         // 2. 시험항목 품목
         PurchaseVo mst = vo.getPurchaseInfo();
         List<ItemTestVo> itemTestNoList = new ArrayList<>();
-
 
         if (vo.getPurchaseItemList() != null && !vo.getPurchaseItemList().isEmpty()) {
             for (PurchaseVo.PurchaseListVo purchaseItem : vo.getPurchaseItemList()) {
@@ -499,8 +501,16 @@ public class PurchaseServiceImpl implements PurchaseService {
                                 ? purchaseItem.getExpiryDate()
                                 : LocalDate.now().plusYears(2)
                 );
-                itemTest.setPassState("REQ");
-                itemTest.setTestState("REQ");
+
+                if ("U".equals(type)) {
+                    ItemTestVo item = itemTestMapper.getItemTestNoInfo(purchaseItem.getTestNo());
+                    itemTest.setPassState(item.getPassState());
+                    itemTest.setTestState(item.getTestState());
+                }else{
+                    itemTest.setPassState("REQ");
+                    itemTest.setTestState("REQ");
+                }
+
                 itemTest.setUserId(userId);
 
                 itemTestNoList.add(itemTest);
@@ -515,7 +525,7 @@ public class PurchaseServiceImpl implements PurchaseService {
      * @param userId
      * @return
      */
-    private List<QcTestVo> makeQcTest(PurchaseRequestVo vo, String userId) {
+    private List<QcTestVo> makeQcTest(PurchaseRequestVo vo, String userId, String type) {
         // 2. 시험항목 품목
         PurchaseVo mst = vo.getPurchaseInfo();
         List<QcTestVo> qcTestList = new ArrayList<>();
@@ -531,8 +541,15 @@ public class PurchaseServiceImpl implements PurchaseService {
                 qcTest.setStorageCd(mst.getStorageCd());
                 qcTest.setReqTesterId(mst.getManagerId());
                 qcTest.setReqQty(purchaseItem.getQty());
-                qcTest.setPassState("REQ");
-                qcTest.setTestState("REQ");
+
+                if ("U".equals(type)) {
+                    ItemTestVo item = itemTestMapper.getItemTestNoInfo(purchaseItem.getTestNo());
+                    qcTest.setPassState(item.getPassState());
+                    qcTest.setTestState(item.getTestState());
+                }else{
+                    qcTest.setPassState("REQ");
+                    qcTest.setTestState("REQ");
+                }
                 qcTest.setUserId(userId);
 
                 qcTestList.add(qcTest);
