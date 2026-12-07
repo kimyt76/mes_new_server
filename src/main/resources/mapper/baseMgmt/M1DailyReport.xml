@@ -23,6 +23,7 @@
                     on a.daily_id = b.daily_id
                     and b.tran_type_cd = #{tranTypeCd}
         where  a.daily_id = #{dailyId}
+        order by b.item_cd
     </select>
 
     <select id="getProdList">
@@ -33,6 +34,7 @@
                   join tb_daily_prod b
                        on a.daily_id = b.daily_id
         where a.daily_id = #{dailyId}
+        order by b.item_cd
     </select>
 
     <select id="getUseList">
@@ -43,6 +45,7 @@
                   join tb_daily_item_use b
                        on a.daily_id = b.daily_id
         where a.daily_id = #{dailyId}
+        order by b.item_cd
     </select>
 
 
@@ -164,17 +167,17 @@
               ,reg_id
               ,upd_id
         )
-        VALUES (
-                #{dailyId}
-               ,#{orderDist}
-               ,#{itemCd}
-               ,#{itemName}
-               ,#{customerName}
-               ,#{requiredQuantity}
-               ,#{inPrice}
-               ,#{etc}
-               ,#{userId}
-               ,#{userId}
+        VALUES ( #{dailyId}
+               , #{orderDist}
+               , #{itemCd}
+               , #{itemName}
+               , #{customerName}
+               , #{requiredQuantity}
+               , #{inPrice}
+               , #{etc}
+               , #{userId}
+               , #{userId}
+               )
     </insert>
 
     <update id="updateDailyReportUse">

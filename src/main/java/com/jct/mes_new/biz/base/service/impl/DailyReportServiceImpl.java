@@ -650,8 +650,32 @@ public class DailyReportServiceImpl implements DailyReportService {
         return  dailyReportMapper.getDailyMgmtList(vo);
     }
 
-    public DailyMgmtVo getDailyMgmtInfo(Long dailyId){
-        return  dailyReportMapper.getDailyMgmtInfo(dailyId);
+    public DailyMgmtVo getDailyMgmtInfo(DailyMgmtVo vo){
+        Long dailyId = vo.getDailyId();
+        DailyMgmtVo req = new DailyMgmtVo();
+
+        if (dailyId == null) {
+            //원료
+
+            //부재료
+
+            //완제품
+
+            //인건비
+
+        }else{
+            //원료
+
+            //부재료
+
+            //완제품
+
+            //인건비
+
+
+        }
+
+        return  req;
     }
 
     @Transactional(rollbackFor = Exception.class)

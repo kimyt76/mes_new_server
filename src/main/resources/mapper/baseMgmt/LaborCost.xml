@@ -51,6 +51,7 @@
         and   a.work_type_cd = #{workTypeCd}
         </if>
         GROUP BY a.daily_date,c.area_name,a.work_type_cd, a.end_yn,a.reg_id ,a.daily_id
+        order by a.daily_date desc
     </select>
 
     <select id="getLaborCostProcList">
@@ -76,7 +77,7 @@
         from     tb_daily_cost
         where    daily_id = #{dailyId}
         and      proc_cd = #{procCd}
-
+        order by daily_cost_id
     </select>
 
     <insert id="insertLaborCost">
@@ -86,7 +87,6 @@
         ,proc_cd
         ,lot_no
         ,customer_name
-        ,order_dist
         ,item_name
         ,prod_type
         ,prod_qty
@@ -110,7 +110,6 @@
             ,#{procCd}
             ,#{lotNo}
             ,#{customerName}
-            ,#{orderDist}
             ,#{itemName}
             ,#{prodType}
             ,#{prodQty}

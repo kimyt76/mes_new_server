@@ -20,6 +20,7 @@
                 on a.daily_id = b.daily_id
                 and b.tran_type_cd = #{tranTypeCd}
         where  a.daily_id = #{dailyId}
+        order by b.item_cd
     </select>
 
     <insert id="insertDailyReportM0" parameterType="com.jct.mes_new.biz.base.vo.DailyReportVo" useGeneratedKeys="true" keyProperty="dailyId">

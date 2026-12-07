@@ -131,9 +131,9 @@ public class DailyReportController {
         return dailyReportService.getDailyMgmtList(vo);
     }
 
-    @GetMapping("/getDailyMgmtInfo")
-    public DailyMgmtVo getDailyMgmtInfo(@RequestParam(required = false) Long dailyId) {
-        return dailyReportService.getDailyMgmtInfo(dailyId);
+    @PostMapping("/getDailyMgmtInfo")
+    public DailyMgmtVo getDailyMgmtInfo(@RequestBody DailyMgmtVo vo) {
+        return dailyReportService.getDailyMgmtInfo(vo);
     }
 
     @PostMapping("/saveDailyMgmt")

@@ -37,5 +37,5 @@ public interface DailyReportService {
 
     List<DailyMgmtVo> getDailyMgmtList(DailyReportVo vo);
 
-    DailyMgmtVo getDailyMgmtInfo(Long dailyId);
+    DailyMgmtVo getDailyMgmtInfo(DailyMgmtVo vo);
 }
