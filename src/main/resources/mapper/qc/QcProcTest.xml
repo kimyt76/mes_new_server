@@ -84,6 +84,7 @@
                  ,id.charging_cnt
                  ,id.essence_std
                  ,id.work_flow
+                 ,id.charging_qtys
         from   TB_WORK_ORDER_PROC a
                join TB_WORK_ORDER_BATCH b
                 on b.work_batch_id = a.work_batch_id

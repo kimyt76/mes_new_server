@@ -1149,7 +1149,7 @@ log.info("==================================qcType==============================
                 }
 
                 //충전지시량 AD27
-                ExcelStyleUtil.getCellRef(sheet1, "AH28").setCellValue(ComUtil.nvl(mst.getChargingCnt()));
+                ExcelStyleUtil.getCellRef(sheet1, "AH28").setCellValue(ComUtil.nvl(mst.getChargingQtys()));
 
                 String[] lineNameList = { "I30", "M30", "Q30", "U30", "Y30", "AC30" };
 
