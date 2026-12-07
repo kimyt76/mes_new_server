@@ -47,7 +47,7 @@
             ) d
             ON a.daily_id = d.daily_id
         WHERE a.daily_date between #{strDate} and #{endDate}
-        and   a.type_cd    = 'M'
+        and   a.type_cd    = #{typeCd}
     </select>
 
     <select id="getDailyReportMst">
@@ -60,7 +60,7 @@
         insert into tb_daily_mst
         ( daily_date, type_cd, area_cd, work_type_cd,  end_yn, reg_id, upd_id)
         values
-        (convert(date, getdate(), 23), #{typeCd}, #{areaCd}, #{workTypeCd}, 'n', #{userId}, #{userId})
+        (#{dailyDate}, #{typeCd}, #{areaCd}, #{workTypeCd}, 'N', #{userId}, #{userId})
     </insert>
 
     <update id="updateDailyReportMst">
@@ -125,12 +125,14 @@
                  left join tb_area_mst r
                            on r.area_cd = dbo.getStorageByAreaCd(a.storage_cd)
             OUTER APPLY (
-				SELECT ROUND(a.order_qty * ISNULL(SUM(r.real_content), 0) / 100,6) AS bom_price
-				FROM tb_bom_mst bm
-				JOIN tb_bom_recipe r
-					ON bm.bom_id = r.bom_id
-				WHERE bm.default_yn = 'Y'
-				  AND bm.item_cd = a.item_cd
+				select sum(isnull(br.real_content, 0) * isnull(i.in_price, 0)*0.001*0.01) as bom_price
+				from  tb_bom_mst bm
+						join tb_bom_recipe br
+						on br.bom_id = bm.bom_id
+						join tb_item_mst i
+						on i.item_cd = br.item_cd
+				where bm.default_yn ='Y'
+				and   bm.item_cd = a.item_cd
 			) x
         WHERE a.proc_cd = 'PRC001'
           AND a.proc_status = '12'
@@ -163,7 +165,7 @@
                 ,x.item_cd
                 ,x.item_name
                 ,dbo.getCustomerName(x.customer_cd) AS customer_name
-                ,x.weigh_qty
+                ,x.weigh_qty as required_quantity
                 ,x.in_price
                 ,x.weigh_qty * x.in_price AS tot_price
                 ,'' AS etc
