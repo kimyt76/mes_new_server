@@ -116,6 +116,7 @@
               ,area_cd
               ,storage_cd
               ,end_yn
+              ,tran_id
         from  tb_real_stock_mst
         where real_stock_mst_id = #{realStockMstId}
     </select>
