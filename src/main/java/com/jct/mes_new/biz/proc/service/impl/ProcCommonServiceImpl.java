@@ -172,51 +172,103 @@ public class ProcCommonServiceImpl implements ProcCommonService {
      * @return
      */
     @Transactional(rollbackFor = Exception.class)
-    public String saveWorkRecordInfo(List<WorkRecordVo> recordList){
+    public String saveWorkRecordInfo(List<WorkRecordVo> recordList) {
+
+        // 작업수행정보 확인
+        if (recordList == null || recordList.isEmpty()
+                || recordList.get(0) == null) {
+            throw new BusinessException(ErrorCode.FAIL_UPDATED);
+        }
+
         String userId = UserUtil.getUserId();
         Long workProcId = recordList.get(0).getWorkProcId();
-        String itemCd = recordList.get(0).getItemCd();
-        BigDecimal prodYield = BigDecimal.ZERO;
+
+        if (workProcId == null || workProcId <= 0) {
+            throw new BusinessException(ErrorCode.FAIL_UPDATED);
+        }
+
+        BigDecimal prodYield = BigDecimal.ZERO.setScale(2);
         BigDecimal useQty = BigDecimal.ZERO;
         BigDecimal prodQty = BigDecimal.ZERO;
 
-        for (WorkRecordVo record : recordList){
+        // 작업지시 공정정보 조회
+        WorkOrderInfoVo workOrderInfoVo = workOrderMapper.getWorkOrderProcInfo("", workProcId);
+
+        if (workOrderInfoVo == null) {
+            throw new BusinessException(ErrorCode.FAIL_UPDATED);
+        }
+
+        for (WorkRecordVo record : recordList) {
+            // 동일한 작업공정인지 확인
+            if (record == null || !workProcId.equals(record.getWorkProcId())) {
+                throw new BusinessException(ErrorCode.FAIL_UPDATED);
+            }
+
             record.setUserId(userId);
 
-            if ( record.getWorkRecordId() == null || record.getWorkRecordId() <= 0 ){
-                if ( procCommonMapper.insertWorkRecordInfo(record) <= 0 ){
+            if (record.getWorkRecordId() == null || record.getWorkRecordId() <= 0) {
+                if (procCommonMapper.insertWorkRecordInfo(record) <= 0) {
                     throw new BusinessException(ErrorCode.FAIL_CREATED);
                 }
-            }else{
-                if ( procCommonMapper.updateWorkRecordInfo(record) <= 0 ){
+            } else {
+                if (procCommonMapper.updateWorkRecordInfo(record) <= 0) {
                     throw new BusinessException(ErrorCode.FAIL_UPDATED);
                 }
             }
-
-            useQty = useQty.add(record.getUseQty());
-            prodQty = prodQty.add(record.getProdQty());
+            // 사용량 합계 (null 방지)
+            useQty = useQty.add(
+                    record.getUseQty() == null
+                            ? BigDecimal.ZERO
+                            : record.getUseQty()
+            );
+            // 생산량 합계 (null 방지)
+            prodQty = prodQty.add(
+                    record.getProdQty() == null
+                            ? BigDecimal.ZERO
+                            : record.getProdQty()
+            );
         }
 
-        WorkOrderInfoVo workOrderInfoVo = workOrderMapper.getWorkOrderProcInfo("", workProcId);
-        ItemVo itemVo = itemMapper.getItemInfo(itemCd);
-//        BigDecimal theoryNumber = (itemVo.getTheoryProdNumber1() != null && !itemVo.getTheoryProdNumber1().equals(BigDecimal.ZERO))?
-//                itemVo.getTheoryProdNumber1() : BigDecimal.ONE;
+        String procCd = workOrderInfoVo.getProcCd();
+        String itemCd = workOrderInfoVo.getItemCd();
 
-        prodYield = prodQty
-                    .divide(workOrderInfoVo.getOrderQty(), 4, RoundingMode.HALF_UP)
+        // 수율 계산 기준 수량
+        BigDecimal baseQty = BigDecimal.ZERO;
+
+        if ("PRC003".equals(procCd)) {
+            // 코팅 : 지시량 기준
+            baseQty = workOrderInfoVo.getOrderQty();
+        } else if ("PRC004".equals(procCd)) {
+            // 충전 : 사용량 기준
+            baseQty = useQty;
+            // JAB 품목은 사용량의 1/2 적용
+            if (itemCd != null && itemCd.startsWith("JAB")) {
+                baseQty = useQty.divide(BigDecimal.valueOf(2));
+            }
+
+        } else if ("PRC005".equals(procCd)) {
+            // 포장 : 사용량 기준
+            baseQty = useQty;
+        }
+        // 생산수율 계산 (null 및 0으로 나누는 오류 방지)
+        if (baseQty != null && baseQty.compareTo(BigDecimal.ZERO) != 0) {
+            prodYield = prodQty
+                    .divide(baseQty, 4, RoundingMode.HALF_UP)
                     .multiply(BigDecimal.valueOf(100))
                     .setScale(2, RoundingMode.HALF_UP);
-
-        workOrderInfoVo.setWorkProcId( workProcId );
+        }
+        // 공정정보 설정
+        workOrderInfoVo.setWorkProcId(workProcId);
         workOrderInfoVo.setUseQty(useQty);
         workOrderInfoVo.setProdQty(prodQty);
         workOrderInfoVo.setProdYield(prodYield);
         workOrderInfoVo.setUserId(userId);
 
-        //proc에 생산량 업데이트
-        if (  procCommonMapper.updateProdUseQty(workOrderInfoVo) <= 0 ) {
+        // 공정 생산량, 사용량 및 수율 업데이트
+        if (procCommonMapper.updateProdUseQty(workOrderInfoVo) <= 0) {
             throw new BusinessException(ErrorCode.FAIL_UPDATED);
         }
+
         return "저장되었습니다.";
     }
 

@@ -154,15 +154,24 @@ public class ProcChargeServiceImpl implements ProcChargeService {
 
         //수욜 공식이 생기면
         BigDecimal prodYield = BigDecimal.ZERO;
+        BigDecimal baseQty = BigDecimal.ZERO;
+
         if (procUseInfoVo.getProdQty() != null && procUseInfoVo.getUseQty() != null
                 && procUseInfoVo.getUseQty().compareTo(BigDecimal.ZERO) > 0) {
 
+            baseQty = procUseInfoVo.getUseQty() ;
+            // JAB 품목은 사용량의 1/2 적용
+            if (workOrder.getItemCd() != null && workOrder.getItemCd().startsWith("JAB")) {
+                baseQty = procUseInfoVo.getUseQty().divide(BigDecimal.valueOf(2));
+            }
+
             prodYield = procUseInfoVo.getProdQty()
-                    .divide(workOrder.getOrderQty(), 4, RoundingMode.HALF_UP)
+                    .divide(baseQty, 4, RoundingMode.HALF_UP)
                     .multiply(BigDecimal.valueOf(100))
                     .setScale(2, RoundingMode.HALF_UP);
         }
         workOrder.setProdYield(prodYield);
+
         workOrderMapper.updateProdQty(workOrder);
 
         //배치 업데이트
