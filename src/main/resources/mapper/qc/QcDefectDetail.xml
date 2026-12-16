@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.jct.mes_new.biz.qc.mapper.QcDefectDetailMapper">
+    <select id="getDefectTCodeList">
+        select item_type_cd
+              ,defect_code as code
+              ,defect_name  as codeNm
+        from  tb_defect_code
+
+    </select>
+
+    <select id="getQcDefectList">
+        SELECT   a.qc_defect_id
+                ,a.discover_name
+                ,a.judge_name
+                ,a.occur_date
+                ,a.customer_name
+                ,a.resolve_date
+                ,a.sales_manager_id
+                ,a.volume_type_cd
+                ,a.detail_type
+                ,a.consult_yn
+                ,a.cause_dept_name
+                ,a.cause_company_name
+                ,a.item_name
+                ,a.make_no
+                ,a.lot_no
+                ,a.defect_content
+                ,a.defect_cause
+                ,a.defect_action
+                ,a.attach_file_id
+                ,a.item_cd
+                ,b.defect_name as defect_type_cd
+                ,co.code_nm as item_type_cd
+                ,co1.code_nm as defectGb
+                ,a.test_no
+        FROM    tb_qc_defect a
+                left join tb_common_code co
+                on co.code = a.item_type_cd
+                and co.com_type_cd = 'item_type_cd'
+                left join tb_defect_code b
+                on b.item_type_cd = a.item_type_cd
+                and b.defect_code = a.defect_type_cd
+                left join tb_common_code co1
+                on co1.code = a.defect_Gb
+                and co1.com_type_cd = 'DEFECT_DETAIL_GB'
+        WHERE occur_date between #{strDate} and #{endDate}
+        <if test="testNo != null and testNo != ''">
+            AND a.test_no LIKE '%' + #{testNo} + '%'
+        </if>
+        <if test="customerName != null and customerName != ''">
+            AND a.customer_name LIKE '%' + dbo.fn_LikeEscape(#{customerName}) + '%'
+        </if>
+        <if test="itemName != null and itemName != ''">
+            AND a.item_name LIKE '%' + dbo.fn_LikeEscape(#{itemName}) + '%'
+        </if>
+        <if test="itemTypeCd != null and itemTypeCd != ''">
+            AND a.item_type_cd = #{itemTypeCd}
+        </if>
+        <if test="defectGb != null and defectGb != ''">
+            AND b.defect_code =  #{defectGb}
+        </if>
+        <if test="defectTypeCd != null and defectTypeCd != ''">
+            AND a.defect_type_cd = #{defectTypeCd}
+        </if>
+        order by a.occur_date desc
+    </select>
+
+    <select id="getQcDefectDetailInfo">
+        select    a.qc_defect_id
+                 ,a.discover_name
+                 ,a.judge_name
+                 ,a.occur_date
+                 ,a.customer_name
+                 ,a.resolve_date
+                 ,a.sales_manager_id
+                 ,a.volume_type_cd
+                 ,a.detail_type
+                 ,a.consult_yn
+                 ,a.cause_dept_name
+                 ,a.cause_company_name
+                 ,a.item_name
+                 ,a.make_no
+                 ,a.lot_no
+                 ,a.defect_content
+                 ,a.defect_cause
+                 ,a.defect_action
+                 ,a.attach_file_id
+                 ,a.item_cd
+                 ,a.defect_type_cd
+                 ,a.item_type_cd
+                 ,a.defect_Gb
+                 ,a.test_no
+                 ,1 as seq
+        from    tb_qc_defect a
+        where  a.qc_defect_id = #{qcDefectId}
+    </select>
+
+
+    <insert id="insertQcDefectDetailInfo">
+        INSERT INTO tb_qc_defect (
+                  discover_name
+                 ,judge_name
+                 ,occur_date
+                 ,customer_name
+                 ,resolve_date
+                 ,sales_manager_id
+                 ,volume_type_cd
+                 ,item_type_cd
+                 ,defect_gb
+                 ,detail_type
+                 ,defect_type_cd
+                 ,consult_yn
+                 ,cause_dept_name
+                 ,cause_company_name
+                 ,item_cd
+                 ,item_name
+                 ,make_no
+                 ,lot_no
+                 ,defect_content
+                 ,defect_cause
+                 ,defect_action
+                 ,attach_file_id
+                 ,test_no
+                 ,reg_id
+                 ,upd_id
+        ) VALUES (
+                  #{discoverName}
+                 ,#{judgeName}
+                 ,#{occurDate}
+                 ,#{customerName}
+                 ,#{resolveDate}
+                 ,#{salesManagerId}
+                 ,#{volumeTypeCd}
+                 ,#{itemTypeCd}
+                 ,#{defectGb}
+                 ,#{detailType}
+                 ,#{defectTypeCd}
+                 ,#{consultYn}
+                 ,#{causeDeptName}
+                 ,#{causeCompanyName}
+                 ,#{itemName}
+                 ,#{itemCd}
+                 ,#{makeNo}
+                 ,#{lotNo}
+                 ,#{defectContent}
+                 ,#{defectCause}
+                 ,#{defectAction}
+                 ,#{attachFileId}
+                 ,#{testNo}
+                 ,#{userId}
+                 ,#{userId}
+                 )
+    </insert>
+
+    <update id="updateQcDefectDetailInfo">
+        UPDATE tb_qc_defect
+        SET    discover_name      = #{discoverName}
+              ,judge_name         = #{judgeName}
+              ,occur_date         = #{occurDate}
+              ,customer_name      = #{customerName}
+              ,resolve_date       = #{resolveDate}
+              ,sales_manager_id   = #{salesManagerId}
+              ,volume_type_cd     = #{volumeTypeCd}
+              ,item_type_cd       = #{itemTypeCd}
+              ,defect_gb          = #{defectGb}
+              ,detail_type        = #{detailType}
+              ,defect_type_cd     = #{defectTypeCd}
+              ,consult_yn         = #{consultYn}
+              ,cause_dept_name    = #{causeDeptName}
+              ,cause_company_name = #{causeCompanyName}
+              ,item_name          = #{itemName}
+              ,make_no            = #{makeNo}
+              ,lot_no             = #{lotNo}
+              ,defect_content     = #{defectContent}
+              ,defect_cause       = #{defectCause}
+              ,defect_action      = #{defectAction}
+              ,attach_file_id     = #{attachFileId}
+              ,test_no            = #{testNo}
+              ,upd_id             = #{userId}
+              ,upd_dt             = GETDATE()
+        WHERE qc_defect_id = #{qcDefectId}
+    </update>
+
+    <select id="getQcDefectCount">
+        SELECT
+             -- 동일 품목 / 동일 불량유형
+            COUNT(CASE WHEN item_cd = #{itemCd}
+                AND defect_type_cd = #{defectTypeCd}
+                           THEN item_cd END) AS same_item_same_type_item_cnt
+
+             ,COUNT(CASE WHEN item_cd = #{itemCd}
+            AND defect_type_cd = #{defectTypeCd}
+                             THEN defect_type_cd END) AS same_item_same_type_defect_cnt
+
+             -- 동일 품목 / 모든 불량유형
+             ,COUNT(CASE WHEN item_cd = #{itemCd}
+                             THEN item_cd END) AS same_item_all_type_item_cnt
+
+             ,COUNT(CASE WHEN item_cd = #{itemCd}
+                             THEN defect_type_cd END) AS same_item_all_type_defect_cnt
+
+             -- 모든 품목 / 동일 불량유형
+             ,COUNT(CASE WHEN defect_type_cd = #{defectTypeCd}
+                             THEN item_cd END) AS all_item_same_type_item_cnt
+
+             ,COUNT(CASE WHEN defect_type_cd = #{defectTypeCd}
+                             THEN defect_type_cd END) AS all_item_same_type_defect_cnt
+
+        FROM tb_qc_defect
+        WHERE item_cd = #{itemCd}
+           OR defect_type_cd = #{defectTypeCd}
+    </select>
+
+</mapper>
