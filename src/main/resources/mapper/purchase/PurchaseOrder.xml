@@ -29,7 +29,12 @@
         from    tb_pur_order_mst a
                 inner join tb_pur_order_item b
                 on a.pur_order_id = b.pur_order_id
-                left join tb_pur_item c
+                left join (
+                    select SUM(qty) as qty
+                          ,pur_order_item_id
+                    from  tb_pur_item
+                    group by pur_order_item_id
+                    ) c
                 on c.pur_order_item_id = b.pur_order_item_id
         where  1=1
         <if test="strDate != null">
