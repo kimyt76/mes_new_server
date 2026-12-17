@@ -50,6 +50,11 @@ public class QcDefectDetailServiceImpl implements QcDefectDetailService {
                 return qcDefectDetailMapper.getQcDefectList(vo);
         }
 
+        public QcDefectCountVo getQcDefectCount(QcDefectDetailVo vo){
+                return qcDefectDetailMapper.getQcDefectCount(vo.getItemCd(), vo.getDefectTypeCd());
+        }
+
+
         public QcDefectDetailRequestVo getQcDefectDetailInfo(Long qcDefectId){
                 QcDefectDetailRequestVo req = new QcDefectDetailRequestVo();
 

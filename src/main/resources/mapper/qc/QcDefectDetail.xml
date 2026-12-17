@@ -140,8 +140,8 @@
                  ,#{consultYn}
                  ,#{causeDeptName}
                  ,#{causeCompanyName}
-                 ,#{itemName}
                  ,#{itemCd}
+                 ,#{itemName}
                  ,#{makeNo}
                  ,#{lotNo}
                  ,#{defectContent}

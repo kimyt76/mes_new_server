@@ -2,6 +2,7 @@ package com.jct.mes_new.biz.qc.controller;
 
 
 import com.jct.mes_new.biz.qc.service.QcDefectDetailService;
+import com.jct.mes_new.biz.qc.vo.QcDefectCountVo;
 import com.jct.mes_new.biz.qc.vo.QcDefectDetailRequestVo;
 import com.jct.mes_new.biz.qc.vo.QcDefectDetailVo;
 import com.jct.mes_new.config.common.ApiResponse;
@@ -50,6 +51,14 @@ public class QcDefectDetailController {
                 return ResponseEntity.ok(ApiResponse.ok(messageUtil.get("success.updated"))
                 );
         }
+
+
+
+        @PostMapping("/getQcDefectCount")
+        public QcDefectCountVo getQcDefectCount (@RequestBody QcDefectDetailVo vo) {
+                return qcDefectDetailService.getQcDefectCount(vo);
+        }
+
 
         @PostMapping("/defectDetailDownloadExcel")
         public ResponseEntity<byte[]> defectDetailDownloadExcel(@RequestBody QcDefectDetailVo vo) throws Exception {
