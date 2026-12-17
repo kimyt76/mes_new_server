@@ -297,6 +297,7 @@
                 (proc_cd = 'PRC001' AND proc_status = '12')
                 OR (proc_cd = 'PRC002' AND proc_status = '22')
                 OR (proc_cd = 'PRC005' AND proc_status = '52')
+            and  proc_status != '99'
             GROUP BY po_no
         ),
         /* =========================================================
@@ -309,6 +310,7 @@
             INNER JOIN tb_work_order_batch b
             ON b.work_batch_id = a.work_batch_id
         WHERE a.proc_cd = 'PRC001'
+        and   a.proc_status != '99'
         GROUP BY a.po_no
         ),
         /* =========================================================
@@ -321,6 +323,7 @@
         INNER JOIN tb_work_order_batch b
         ON b.work_batch_id = a.work_batch_id
         WHERE a.proc_cd = 'PRC002'
+        and   a.proc_status != '99'
         GROUP BY a.po_no
         ),
         /* =========================================================
@@ -332,6 +335,7 @@
             ,SUM(ISNULL(prod_qty, 0)) AS packing_prod_qty
             FROM TB_WORK_ORDER_PROC
             WHERE proc_cd = 'PRC005'
+            and   proc_status != '99'
             GROUP BY po_no
         ),
         /* =========================================================
