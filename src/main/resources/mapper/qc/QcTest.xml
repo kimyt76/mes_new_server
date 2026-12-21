@@ -250,65 +250,49 @@
         where  qc_test_id     = #{qcTestId}
     </update>
 
+    <select id="qcTestReTestCnt">
+        select cont(test_no) as cnt
+        from   tb_qc_test_mst
+        where  test_no = #{testNo}
+        and    seq = #{seq}
+    </select>
     <insert id="insertRetestInfo">
         INSERT INTO tb_qc_test_mst
         (
-          retest_yn
-        ,seq
-        ,req_date
-        ,test_date
-        ,test_no
-        ,area_cd
-        ,storage_cd
-        ,req_qty
-        ,test_qty
-        ,sample_qty
-        ,order_type
-        ,confirm_date
-        ,test_state
-        ,pass_state
-        ,req_tester_id
-        ,tester_id
-        ,order_tester_id
-        ,confirm_tester_id
-        ,sample_tester_id
-        ,etc
-        ,qc_cd
-        ,reg_id
-        ,reg_dt
-        ,upd_id
-        ,upd_dt
-        ,tran_yn
+             retest_yn
+            ,seq
+            ,req_date
+            ,test_no
+            ,area_cd
+            ,storage_cd
+            ,req_qty
+            ,test_state
+            ,pass_state
+            ,req_tester_id
+            ,reg_id
+            ,reg_dt
+            ,upd_id
+            ,upd_dt
+            ,tran_yn
         )
         SELECT
             'Y'
              ,#{seq}
              ,#{reqDate}
-             ,a.test_date
              ,a.test_no
              ,#{areaCd}
              ,#{storageCd}
              ,#{reqQty}
-             ,a.test_qty
-             ,a.sample_qty
-             ,a.order_type
-             ,a.confirm_date
-             ,a.test_state
-             ,a.pass_state
+             ,'REQ'
+             ,'REQ'
              ,#{reqTesterId}
-             ,a.tester_id
-             ,a.order_tester_id
-             ,a.confirm_tester_id
-             ,a.sample_tester_id
-             ,a.etc
-             ,a.qc_cd
              ,#{userId}
              ,GETDATE()
              ,#{userId}
              ,GETDATE()
              ,'N'
         FROM tb_qc_test_mst a
-        WHERE a.qc_test_id = #{qcTestId}
+        WHERE a.test_no = #{testNo}
     </insert>
 
 
@@ -509,4 +493,8 @@
                ,upd_dt    = getdate()
         where  test_no    = #{testNo}
     </update>
+
+    <delete id="deleteQcTest">
+        delete from tb_qc_test_mst where qc_test_id = #{qcTestId}
+    </delete>
 </mapper>

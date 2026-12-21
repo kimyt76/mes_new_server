@@ -155,6 +155,11 @@ public class QcTestServiceImpl implements QcTestService {
         String userId = UserUtil.getUserId();
         vo.setUserId(userId);
 
+        int cnt =  qcTestMapper.qcTestReTestCnt(vo);
+
+        if (cnt > 0) {
+            throw new BusinessException("중복된 재검사요청이 있습니다.");
+        }
         if ( qcTestMapper.insertRetestInfo(vo) <= 0){
             throw new BusinessException(ErrorCode.FAIL_CREATED);
         }
@@ -162,8 +167,6 @@ public class QcTestServiceImpl implements QcTestService {
         return "저장되었습니다.";
     }
     
-    
-
     /**
      * 품질검사 등록 및 수정
      * @param vo
@@ -238,10 +241,6 @@ public class QcTestServiceImpl implements QcTestService {
         return "저장되었습니다.";
     }
 
-
-
-
-
     /**
      * 구매 등록시 자동 등록
      * @param qcTestList
@@ -281,9 +280,10 @@ public class QcTestServiceImpl implements QcTestService {
         return 1;
     }
 
-    public String deleteQcTest(String testNo){
+    public String deleteQcTest(Long qcTestId){
         String userId = UserUtil.getUserId();
-        itemTestMapper.updateItemTestNoEndYn(testNo, userId);
+
+        qcTestMapper.deleteQcTest(qcTestId);
 
         return "삭제되었습니다.";
     }

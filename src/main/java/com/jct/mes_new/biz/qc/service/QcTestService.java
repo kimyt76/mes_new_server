@@ -41,5 +41,5 @@ public interface QcTestService {
 
     QcTestVo getQcTestNoInfo(String testNo);
 
-    String deleteQcTest(String testNo);
+    String deleteQcTest(Long qcTestId);
 }

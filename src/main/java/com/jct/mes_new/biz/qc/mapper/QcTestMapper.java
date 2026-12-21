@@ -79,4 +79,8 @@ public interface QcTestMapper {
     void updateQcTestQty(QcTestVo qcTestVo);
 
     void updateReqQty(String testNo, BigDecimal prodQty, String userId);
+
+    int qcTestReTestCnt(QcTestVo vo);
+
+    void deleteQcTest(Long qcTestId);
 }

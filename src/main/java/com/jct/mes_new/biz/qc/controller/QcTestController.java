@@ -96,8 +96,8 @@ public class QcTestController {
     }
 
     @GetMapping("/deleteQcTest/{id}")
-    public ResponseEntity<ApiResponse<Void>> deleteQcTest(@PathVariable("id") String testNo) {
-        String msg = qcTestService.deleteQcTest(testNo);
+    public ResponseEntity<ApiResponse<Void>> deleteQcTest(@PathVariable("id") Long qcTestId) {
+        String msg = qcTestService.deleteQcTest(qcTestId);
         return ResponseEntity.ok(ApiResponse.ok(messageUtil.get("success.updated")));
     }
 
@@ -111,8 +111,6 @@ public class QcTestController {
         String msg = qcTestService.insertRetestInfo(vo);
         return ResponseEntity.ok(ApiResponse.ok(messageUtil.get("success.created")));
     }
-
-
 
 
     /**
