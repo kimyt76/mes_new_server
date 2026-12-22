@@ -251,7 +251,7 @@
     </update>
 
     <select id="qcTestReTestCnt">
-        select cont(test_no) as cnt
+        select count(test_no) as cnt
         from   tb_qc_test_mst
         where  test_no = #{testNo}
         and    seq = #{seq}
