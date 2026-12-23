@@ -30,4 +30,6 @@ public interface FileHandlerMapper {
     boolean deleteFile(@Param("attachFileId") String fileId, @Param("seq") int seq );
 
     int nextSeq(@Param("attachFileId") String attachFileId);
+
+    int updateFile(FileVo imageVo);
 }

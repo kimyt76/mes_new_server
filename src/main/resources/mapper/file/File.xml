@@ -56,12 +56,24 @@
             )
     </insert>
 
-    <delete id="deleteFile">
+    <update id="updateFile">
+        UPDATE tb_attach_file
+        SET    file_name      = #{fileName}
+              ,real_file_name = #{realFileName}
+              ,file_path      = #{filePath}
+              ,file_size      = #{fileSize}
+              ,use_yn         = 'Y'
+              ,upd_id         = #{userId}
+        WHERE  attach_file_id = #{attachFileId}
+          AND    seq = #{seq}
+    </update>
+
+    <update id="deleteFile">
         update tb_attach_file
         set    use_yn ='N'
         where  attach_file_id = #{attachFileId}
         and    seq = #{seq}
-    </delete>
+    </update>
 
 
 
