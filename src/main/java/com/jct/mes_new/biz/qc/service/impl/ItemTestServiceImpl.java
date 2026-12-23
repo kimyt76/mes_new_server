@@ -48,7 +48,7 @@ public class ItemTestServiceImpl implements ItemTestService {
 
     public String updateItemTestNoInfo(ItemTestVo vo){
         vo.setUserId(UserUtil.getUserId());
-        if ( itemTestMapper.updateItemTestNo(vo) <= 0 ){
+        if ( itemTestMapper.updateItemTestNoInfo(vo) <= 0 ){
             throw new BusinessException(ErrorCode.FAIL_UPDATED);
         }
         return  "저장되었습니다.";

@@ -157,4 +157,20 @@
         where  test_no = #{testNo}
     </update>
 
+
+    <update id="updateItemTestNoInfo">
+        update tb_item_test_no
+        set     customer_cd  = #{customerCd}
+                ,item_type_cd = #{itemTypeCd}
+                ,make_no      = #{makeNo}
+                ,lot_no       = #{lotNo}
+                ,pass_state   = #{passState}
+                ,test_state   = #{testState}
+                ,expiry_date  = #{expiryDate}
+                ,shelf_life   = #{shelfLife}
+                ,end_yn       = #{endYn}
+                ,upd_id       = #{userId}
+                ,upd_dt       = getdate()
+        where  test_no      = #{testNo}
+    </update>
 </mapper>
