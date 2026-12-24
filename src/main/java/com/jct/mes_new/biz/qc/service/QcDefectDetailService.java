@@ -14,11 +14,14 @@ public interface QcDefectDetailService {
 
     List<QcDefectDetailVo> getDefectTCodeList();
 
-    void saveQcDefectDetailInfo(QcDefectDetailVo vo, MultipartFile file);
 
     QcDefectDetailRequestVo getQcDefectDetailInfo(Long qcDefectId);
 
     byte[] defectDetailDownloadExcel(QcDefectDetailVo vo);
 
     QcDefectCountVo getQcDefectCount(QcDefectDetailVo vo);
+
+    void deleteDefect(Long qcDefectId);
+
+    void saveQcDefectDetailInfo(QcDefectDetailRequestVo vo, MultipartFile file, List<MultipartFile> fileList);
 }

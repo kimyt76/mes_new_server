@@ -78,6 +78,9 @@
                  ,a.volume_type_cd
                  ,a.detail_type
                  ,a.consult_yn
+                 ,case when a.consult_yn = '01' then '단발성'
+                       when a.consult_yn = '02' then '연속성'
+                       when a.consult_yn = '03' then '해당없음' end  as consult_name
                  ,a.cause_dept_name
                  ,a.cause_company_name
                  ,a.item_name
@@ -89,11 +92,22 @@
                  ,a.attach_file_id
                  ,a.item_cd
                  ,a.defect_type_cd
+                 ,b.defect_name as defect_type_name
                  ,a.item_type_cd
+                 ,co1.code_nm as item_type_name
                  ,a.defect_Gb
+                 ,co.code_nm as defect_gb_name
                  ,a.test_no
-                 ,1 as seq
         from    tb_qc_defect a
+                left join tb_defect_code b
+                on b.item_type_cd = a.item_type_cd
+                and  b.defect_code = a.defect_type_cd
+                left join tb_common_code co
+                on co.com_type_cd = 'DEFECT_DETAIL_GB'
+                and co.code = a.defect_gb
+                left join tb_common_code co1
+                  on co1.com_type_cd = 'item_type_cd'
+                      and co1.code = a.item_type_cd
         where  a.qc_defect_id = #{qcDefectId}
     </select>
 
@@ -213,4 +227,7 @@
            OR defect_type_cd = #{defectTypeCd}
     </select>
 
+    <delete id="deleteDefect">
+        delete from tb_qc_defect where qc_defect_id = #{qcDefectId}
+    </delete>
 </mapper>

@@ -43,22 +43,26 @@ public class QcDefectDetailController {
 
         @PostMapping(value = "/saveQcDefectDetailInfo",consumes = MediaType.MULTIPART_FORM_DATA_VALUE )
         public ResponseEntity<ApiResponse<Void>> saveQcDefectDetailInfo(
-                @RequestPart("data") QcDefectDetailVo vo,
-                @RequestPart(value = "file", required = false) MultipartFile file
+                @RequestPart("data") QcDefectDetailRequestVo vo,
+                @RequestPart(value = "file", required = false) MultipartFile file,
+                @RequestPart(value = "files", required = false) List<MultipartFile> fileList
         ) {
 
-                qcDefectDetailService.saveQcDefectDetailInfo(vo, file);
-                return ResponseEntity.ok(ApiResponse.ok(messageUtil.get("success.updated"))
-                );
+                qcDefectDetailService.saveQcDefectDetailInfo(vo, file, fileList);
+                return ResponseEntity.ok(ApiResponse.ok(messageUtil.get("success.updated")));
         }
 
 
+        @GetMapping("/deleteDefect/{id}")
+        public ResponseEntity<ApiResponse<Void>> deleteDefect (@PathVariable("id") Long qcDefectId) {
+                qcDefectDetailService.deleteDefect(qcDefectId);
+                return ResponseEntity.ok(ApiResponse.ok(messageUtil.get("success.deleted")));
+        }
 
         @PostMapping("/getQcDefectCount")
         public QcDefectCountVo getQcDefectCount (@RequestBody QcDefectDetailVo vo) {
                 return qcDefectDetailService.getQcDefectCount(vo);
         }
-
 
         @PostMapping("/defectDetailDownloadExcel")
         public ResponseEntity<byte[]> defectDetailDownloadExcel(@RequestBody QcDefectDetailVo vo) throws Exception {

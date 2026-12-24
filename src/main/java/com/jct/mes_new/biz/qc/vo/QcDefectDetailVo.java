@@ -18,10 +18,14 @@ public class QcDefectDetailVo {
     private String salesManagerId;
     private String volumeTypeCd;
     private String itemTypeCd;
+    private String itemTypeName;
     private String defectGb;
+    private String defectGbName;
     private String detailType;
     private String defectTypeCd;
+    private String defectTypeName;
     private String consultYn;
+    private String consultName;
     private String causeDeptName;
     private String causeCompanyName;
     private String itemCd;

@@ -22,4 +22,6 @@ public interface QcDefectDetailMapper {
     QcDefectDetailVo getQcDefectDetailInfo(Long qcDefectId);
 
     QcDefectCountVo getQcDefectCount(String itemCd, String defectTypeCd);
+
+    void deleteDefect(Long qcDefectId);
 }
